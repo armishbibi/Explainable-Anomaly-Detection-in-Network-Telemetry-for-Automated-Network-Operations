@@ -1,7 +1,7 @@
 # Explainable Anomaly Detection in Network Telemetry
 
 **EE-353 Computer Networks Project, NUST-SEECS**
-Armish Bibi (CMS 540664) and Zainab Kamal (CMS 542595)
+
 
 ## Overview
 Machine learning detectors can flag attacks such as port scans, SYN floods
