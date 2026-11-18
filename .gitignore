@@ -1,0 +1,7 @@
+.venv/
+Dataset/
+processed/
+models/*.pkl
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
