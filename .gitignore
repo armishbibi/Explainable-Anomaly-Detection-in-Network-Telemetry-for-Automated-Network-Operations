@@ -6,3 +6,6 @@ models/*.joblib
 __pycache__/
 .venv/
 venv/
+Dataset_UNSW/
+
+data/processed_unsw/
