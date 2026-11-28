@@ -25,13 +25,13 @@ GROUP_ACTION_RULES = {
     },
     "Packet Size & Payload": {
         "behavior_summary": "Atypical payload lengths or uniform/oversized packet structures",
-        "default_attack": "Bot / Web / Payload Exploit",
-        "action": "Inspect payload via DPI/WAF rules, isolate suspected compromised host, and block C2 destination.",
+        "default_attack": "DoS / Payload Exploit / Bot",
+        "action": "Inspect payload via DPI/WAF rules, rate-limit offending flood, or isolate compromised host.",
     },
     "Active & Idle Bursts": {
         "behavior_summary": "Suspicious alternation between active transmission bursts and idle sleep intervals",
-        "default_attack": "Bot / C2 Heartbeat",
-        "action": "Quarantine internal host for malware triage and block outbound C2 session.",
+        "default_attack": "DoS / Periodic C2 Bursts",
+        "action": "Throttle bursty flow rates at gateway and inspect host for automated DoS or C2 scripts.",
     },
 }
 
@@ -39,42 +39,37 @@ GROUP_ACTION_RULES = {
 def refine_attack_type(top_group: str, second_group: str, flow_row: pd.Series) -> tuple[str, str]:
     """Refines the suggested attack class and tailored operator action using top groups + flow stats."""
     syn_count = float(flow_row.get("SYN Flag Count", 0))
-    rst_count = float(flow_row.get("RST Flag Count", 0))
-    ack_count = float(flow_row.get("ACK Flag Count", 0))
+    psh_count = float(flow_row.get("PSH Flag Count", 0))
     pkt_rate = float(flow_row.get("Flow Packets/s", 0))
     fwd_pkts = float(flow_row.get("Total Fwd Packets", 0))
     bwd_pkts = float(flow_row.get("Total Backward Packets", 0))
+    avg_pkt_size = float(flow_row.get("Average Packet Size", 0))
 
     if top_group == "TCP Flags & Handshake":
-        # Port scans typically elicit RST/ACK responses from closed/open probed ports or have distinct win sizes
-        if rst_count >= 1 or (bwd_pkts >= 1 and ack_count >= 1):
-            return (
-                "Port Scan / TCP Reconnaissance",
-                "Block scanning source IP at perimeter firewall and enable port-scan threshold alerts.",
-            )
-        if syn_count >= 1 and pkt_rate > 1000:
+        # Repeated SYNs per flow (fwd_pkts >= 2 or syn_count >= 2) indicate SYN flooding; single-SYN probes indicate port scanning
+        if syn_count >= 2 or fwd_pkts >= 2:
             return (
                 "SYN Flood (DoS)",
                 "Enable TCP SYN cookies, rate-limit half-open connections, and drop spoofed SYN bursts.",
             )
         return (
-            "Port Scan / TCP Probe",
-            "Block probing source IP at firewall and monitor for horizontal port sweeps.",
+            "Port Scan / TCP Reconnaissance",
+            "Block scanning source IP at perimeter firewall and enable port-scan threshold alerts.",
         )
 
     if top_group == "Port & Header Structure":
-        if fwd_pkts <= 5:
+        if fwd_pkts <= 3 and avg_pkt_size < 100:
             return (
                 "Port Scan / Reconnaissance",
                 "Block probing source IP at perimeter firewall and alert on multi-port sweep activity.",
             )
         return (
-            "Service Probe / Header Anomaly",
-            "Inspect abnormal header/window parameters and filter non-standard service probes.",
+            "DoS / Service Header Anomaly",
+            "Filter malformed/repetitive service requests and rate-limit offending source host.",
         )
 
     if top_group == "Traffic Volume & Rate":
-        if syn_count >= 1:
+        if syn_count >= 2:
             return (
                 "SYN Flood / High-Rate DoS",
                 "Enable SYN cookies and apply upstream ingress rate-limiting on source prefix.",
@@ -85,7 +80,7 @@ def refine_attack_type(top_group: str, second_group: str, flow_row: pd.Series) -
         )
 
     if top_group == "Flow Timing & IAT":
-        if pkt_rate > 500:
+        if pkt_rate > 500 or (fwd_pkts + bwd_pkts) >= 8:
             return (
                 "High-Frequency DoS Flood",
                 "Throttle packet rate from source host and enforce per-IP connection limits.",
@@ -96,7 +91,12 @@ def refine_attack_type(top_group: str, second_group: str, flow_row: pd.Series) -
         )
 
     if top_group == "Packet Size & Payload":
-        if second_group == "Flow Timing & IAT":
+        if avg_pkt_size > 300 or (fwd_pkts + bwd_pkts) >= 6:
+            return (
+                "Volumetric DoS / HTTP Flood",
+                "Apply WAF/ingress rate-limiting on repetitive oversized payloads and mitigate flood source.",
+            )
+        if psh_count >= 1 and avg_pkt_size <= 300:
             return (
                 "Bot / C2 Beaconing",
                 "Quarantine suspected internal host for malware triage and block outbound C2 destination.",
@@ -107,6 +107,11 @@ def refine_attack_type(top_group: str, second_group: str, flow_row: pd.Series) -
         )
 
     if top_group == "Active & Idle Bursts":
+        if avg_pkt_size > 300 or (fwd_pkts + bwd_pkts) >= 8:
+            return (
+                "Burst DoS / DDoS Flood",
+                "Apply burst rate-limiting at perimeter router and block high-volume flood source.",
+            )
         return (
             "Botnet / Periodic C2 Traffic",
             "Quarantine internal host for malware triage and block outbound C2 session.",
