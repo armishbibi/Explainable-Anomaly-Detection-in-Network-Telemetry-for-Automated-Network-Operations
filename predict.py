@@ -13,6 +13,7 @@ RESULTS_DIR = Path("results")
 
 MODEL_FILES = {
     "xgboost": "xgboost_cicids2017.joblib",
+    "xgboost_lab_adapted": "xgboost_lab_adapted.joblib",
     "random_forest": "random_forest_cicids2017.joblib",
     "isolation_forest": "isolation_forest_cicids2017.joblib",
 }
