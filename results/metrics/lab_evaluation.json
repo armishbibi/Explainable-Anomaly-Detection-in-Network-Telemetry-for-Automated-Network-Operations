@@ -1,0 +1,97 @@
+{
+  "zero_shot": [
+    {
+      "eval_mode": "Zero-Shot (CIC->Lab)",
+      "model": "XGBoost",
+      "accuracy": 0.02656,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "fpr": 0.0,
+      "roc_auc": 1.0,
+      "inference_ms_per_flow": 0.007411,
+      "tn": 101,
+      "fp": 0,
+      "fn": 3702,
+      "tp": 0
+    },
+    {
+      "eval_mode": "Zero-Shot (CIC->Lab)",
+      "model": "Random Forest",
+      "accuracy": 0.02656,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "fpr": 0.0,
+      "roc_auc": 0.02938,
+      "inference_ms_per_flow": 0.048363,
+      "tn": 101,
+      "fp": 0,
+      "fn": 3702,
+      "tp": 0
+    },
+    {
+      "eval_mode": "Zero-Shot (CIC->Lab)",
+      "model": "Isolation Forest",
+      "accuracy": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "fpr": 1.0,
+      "roc_auc": 0.0,
+      "inference_ms_per_flow": 0.007493,
+      "tn": 0,
+      "fp": 101,
+      "fn": 3702,
+      "tp": 0
+    }
+  ],
+  "domain_adapted": [
+    {
+      "eval_mode": "Domain-Adapted",
+      "model": "XGBoost",
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "fpr": 0.0,
+      "roc_auc": 1.0,
+      "inference_ms_per_flow": 0.006638,
+      "tn": 76,
+      "fp": 0,
+      "fn": 0,
+      "tp": 2777
+    },
+    {
+      "eval_mode": "Domain-Adapted",
+      "model": "Random Forest",
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "fpr": 0.0,
+      "roc_auc": 1.0,
+      "inference_ms_per_flow": 0.040239,
+      "tn": 76,
+      "fp": 0,
+      "fn": 0,
+      "tp": 2777
+    },
+    {
+      "eval_mode": "Local-Benign Calibrated",
+      "model": "Isolation Forest",
+      "accuracy": 0.02664,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "fpr": 0.0,
+      "roc_auc": 0.88156,
+      "inference_ms_per_flow": 0.021046,
+      "tn": 76,
+      "fp": 0,
+      "fn": 2777,
+      "tp": 0
+    }
+  ],
+  "cic_ids2017_retention_f1": 0.99107
+}

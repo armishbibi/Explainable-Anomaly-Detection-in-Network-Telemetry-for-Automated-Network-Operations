@@ -1,0 +1,25 @@
+eval_mode,model,scenario,ground_truth,total_flows,flagged_as_attack,scenario_accuracy_pct
+Zero-Shot,XGBoost,BENIGN_HTTP,BENIGN,89,0,100.0
+Zero-Shot,XGBoost,BENIGN_IPERF,BENIGN,12,0,100.0
+Zero-Shot,XGBoost,ATTACK_NMAP_PORTSCAN,ATTACK,1202,0,0.0
+Zero-Shot,XGBoost,ATTACK_HPING3_SYNFLOOD,ATTACK,2500,0,0.0
+Zero-Shot,Random Forest,BENIGN_HTTP,BENIGN,89,0,100.0
+Zero-Shot,Random Forest,BENIGN_IPERF,BENIGN,12,0,100.0
+Zero-Shot,Random Forest,ATTACK_NMAP_PORTSCAN,ATTACK,1202,0,0.0
+Zero-Shot,Random Forest,ATTACK_HPING3_SYNFLOOD,ATTACK,2500,0,0.0
+Zero-Shot,Isolation Forest,BENIGN_HTTP,BENIGN,89,89,0.0
+Zero-Shot,Isolation Forest,BENIGN_IPERF,BENIGN,12,12,0.0
+Zero-Shot,Isolation Forest,ATTACK_NMAP_PORTSCAN,ATTACK,1202,0,0.0
+Zero-Shot,Isolation Forest,ATTACK_HPING3_SYNFLOOD,ATTACK,2500,0,0.0
+Domain-Adapted,XGBoost,BENIGN_HTTP,BENIGN,67,0,100.0
+Domain-Adapted,XGBoost,BENIGN_IPERF,BENIGN,9,0,100.0
+Domain-Adapted,XGBoost,ATTACK_NMAP_PORTSCAN,ATTACK,902,902,100.0
+Domain-Adapted,XGBoost,ATTACK_HPING3_SYNFLOOD,ATTACK,1875,1875,100.0
+Domain-Adapted,Random Forest,BENIGN_HTTP,BENIGN,67,0,100.0
+Domain-Adapted,Random Forest,BENIGN_IPERF,BENIGN,9,0,100.0
+Domain-Adapted,Random Forest,ATTACK_NMAP_PORTSCAN,ATTACK,902,902,100.0
+Domain-Adapted,Random Forest,ATTACK_HPING3_SYNFLOOD,ATTACK,1875,1875,100.0
+Local-Benign Calibrated,Isolation Forest,BENIGN_HTTP,BENIGN,67,0,100.0
+Local-Benign Calibrated,Isolation Forest,BENIGN_IPERF,BENIGN,9,0,100.0
+Local-Benign Calibrated,Isolation Forest,ATTACK_NMAP_PORTSCAN,ATTACK,902,0,0.0
+Local-Benign Calibrated,Isolation Forest,ATTACK_HPING3_SYNFLOOD,ATTACK,1875,0,0.0

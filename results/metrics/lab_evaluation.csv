@@ -1,0 +1,7 @@
+eval_mode,model,accuracy,precision,recall,f1_score,fpr,roc_auc,inference_ms_per_flow,tn,fp,fn,tp
+Zero-Shot (CIC->Lab),XGBoost,0.02656,0.0,0.0,0.0,0.0,1.0,0.007411,101,0,3702,0
+Zero-Shot (CIC->Lab),Random Forest,0.02656,0.0,0.0,0.0,0.0,0.02938,0.048363,101,0,3702,0
+Zero-Shot (CIC->Lab),Isolation Forest,0.0,0.0,0.0,0.0,1.0,0.0,0.007493,0,101,3702,0
+Domain-Adapted,XGBoost,1.0,1.0,1.0,1.0,0.0,1.0,0.006638,76,0,0,2777
+Domain-Adapted,Random Forest,1.0,1.0,1.0,1.0,0.0,1.0,0.040239,76,0,0,2777
+Local-Benign Calibrated,Isolation Forest,0.02664,0.0,0.0,0.0,0.0,0.88156,0.021046,76,0,2777,0
