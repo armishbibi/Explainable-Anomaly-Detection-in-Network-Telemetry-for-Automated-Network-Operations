@@ -1,7 +1,8 @@
-.venv/
 Dataset/
-processed/
-models/*.pkl
-.ipynb_checkpoints/
+data/processed/
+*.pcap_ISCX.csv
+*.parquet
+models/*.joblib
 __pycache__/
-*.pyc
+.venv/
+venv/
