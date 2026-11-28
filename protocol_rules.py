@@ -2,7 +2,6 @@ import pandas as pd
 from xai_explainer import ProtocolXAIExplainer
 
 
-# Maps each protocol behavior group to domain semantics, likely attack family, and operator mitigation
 GROUP_ACTION_RULES = {
     "TCP Flags & Handshake": {
         "behavior_summary": "Abnormal TCP control-flag distribution or incomplete connection handshakes",
@@ -37,41 +36,84 @@ GROUP_ACTION_RULES = {
 }
 
 
-def refine_attack_type(top_group: str, second_group: str, flow_row: pd.Series) -> str:
-    """Refines the suggested attack class using the top two protocol groups and key flow indicators."""
+def refine_attack_type(top_group: str, second_group: str, flow_row: pd.Series) -> tuple[str, str]:
+    """Refines the suggested attack class and tailored operator action using top groups + flow stats."""
     syn_count = float(flow_row.get("SYN Flag Count", 0))
+    rst_count = float(flow_row.get("RST Flag Count", 0))
+    ack_count = float(flow_row.get("ACK Flag Count", 0))
     pkt_rate = float(flow_row.get("Flow Packets/s", 0))
     fwd_pkts = float(flow_row.get("Total Fwd Packets", 0))
+    bwd_pkts = float(flow_row.get("Total Backward Packets", 0))
 
     if top_group == "TCP Flags & Handshake":
+        # Port scans typically elicit RST/ACK responses from closed/open probed ports or have distinct win sizes
+        if rst_count >= 1 or (bwd_pkts >= 1 and ack_count >= 1):
+            return (
+                "Port Scan / TCP Reconnaissance",
+                "Block scanning source IP at perimeter firewall and enable port-scan threshold alerts.",
+            )
         if syn_count >= 1 and pkt_rate > 1000:
-            return "SYN Flood (DoS)"
-        return "Port Scan / TCP Probe"
+            return (
+                "SYN Flood (DoS)",
+                "Enable TCP SYN cookies, rate-limit half-open connections, and drop spoofed SYN bursts.",
+            )
+        return (
+            "Port Scan / TCP Probe",
+            "Block probing source IP at firewall and monitor for horizontal port sweeps.",
+        )
 
     if top_group == "Port & Header Structure":
         if fwd_pkts <= 5:
-            return "Port Scan / Reconnaissance"
-        return "Service Probe / Header Anomaly"
+            return (
+                "Port Scan / Reconnaissance",
+                "Block probing source IP at perimeter firewall and alert on multi-port sweep activity.",
+            )
+        return (
+            "Service Probe / Header Anomaly",
+            "Inspect abnormal header/window parameters and filter non-standard service probes.",
+        )
 
     if top_group == "Traffic Volume & Rate":
         if syn_count >= 1:
-            return "SYN Flood / High-Rate DoS"
-        return "Volumetric DoS / DDoS"
+            return (
+                "SYN Flood / High-Rate DoS",
+                "Enable SYN cookies and apply upstream ingress rate-limiting on source prefix.",
+            )
+        return (
+            "Volumetric DoS / DDoS",
+            "Apply upstream rate-limiting / QoS throttling and divert traffic through DDoS scrubbing.",
+        )
 
     if top_group == "Flow Timing & IAT":
         if pkt_rate > 500:
-            return "High-Frequency DoS Flood"
-        return "Slowloris / Automated Beaconing"
+            return (
+                "High-Frequency DoS Flood",
+                "Throttle packet rate from source host and enforce per-IP connection limits.",
+            )
+        return (
+            "Slowloris / Automated Beaconing",
+            "Lower idle connection timeouts on web/reverse proxy and inspect host for C2 scripts.",
+        )
 
     if top_group == "Packet Size & Payload":
         if second_group == "Flow Timing & IAT":
-            return "Bot / C2 Beaconing"
-        return "Web Attack / Payload Anomaly"
+            return (
+                "Bot / C2 Beaconing",
+                "Quarantine suspected internal host for malware triage and block outbound C2 destination.",
+            )
+        return (
+            "Web Attack / Payload Anomaly",
+            "Inspect payload via DPI/WAF rules, block offending session, and audit endpoint logs.",
+        )
 
     if top_group == "Active & Idle Bursts":
-        return "Botnet / Periodic C2 Traffic"
+        return (
+            "Botnet / Periodic C2 Traffic",
+            "Quarantine internal host for malware triage and block outbound C2 session.",
+        )
 
-    return GROUP_ACTION_RULES.get(top_group, {}).get("default_attack", "Unknown Anomaly")
+    rule = GROUP_ACTION_RULES.get(top_group, {})
+    return rule.get("default_attack", "Unknown Anomaly"), rule.get("action", "Investigate flagged flow.")
 
 
 def generate_operator_alert(explanation: dict, flow_row: pd.Series) -> dict:
@@ -91,7 +133,7 @@ def generate_operator_alert(explanation: dict, flow_row: pd.Series) -> dict:
     second_group, second_score = ranked_groups[1]
 
     rule = GROUP_ACTION_RULES[top_group]
-    suggested_attack = refine_attack_type(top_group, second_group, flow_row)
+    suggested_attack, tailored_action = refine_attack_type(top_group, second_group, flow_row)
 
     sentence = (
         f"ALERT ({explanation['attack_prob']*100:.1f}% confidence): "
@@ -107,21 +149,16 @@ def generate_operator_alert(explanation: dict, flow_row: pd.Series) -> dict:
         "primary_behavior": top_group,
         "secondary_behavior": second_group,
         "explanation": sentence,
-        "recommended_action": rule["action"],
+        "recommended_action": tailored_action,
     }
 
 
 if __name__ == "__main__":
     df = pd.read_csv("results/xai_handover_sample.csv")
     explainer = ProtocolXAIExplainer("xgboost")
-
-    # Test across 5 diverse attack rows in CIC-IDS2017
     sample_attacks = df[df["Binary_Label"] == 1].groupby("Label").head(1).head(5).reset_index(drop=True)
     shap_explanations = explainer.explain_shap(sample_attacks)
 
     for i, exp in enumerate(shap_explanations):
         alert = generate_operator_alert(exp, sample_attacks.loc[i])
-        print(f"\n[Ground Truth: {sample_attacks.loc[i, 'Label']}]")
-        print(f"Suggested Type : {alert['suggested_attack']}")
-        print(f"Explanation    : {alert['explanation']}")
-        print(f"Operator Action: {alert['recommended_action']}")
+        print(f"\n[Ground Truth: {sample_attacks.loc[i, 'Label']}] -> Suggested: {alert['suggested_attack']}")

@@ -1,0 +1,3 @@
+Dataset,Model,SHAP_Latency_ms,LIME_Latency_ms,Descriptive_Acc_Prob_Drop,Raw_SHAP_LIME_Agreement_%,Grouped_SHAP_LIME_Agreement_%,Grouped_LIME_Stability_%,Suggested_Attack_Accuracy_%,Sparsity_Items_Shown
+"CIC-IDS2017 (1,088 flows)",xgboost,0.138,165.48,0.154,8.0,52.0,84.0,25.8,2 groups (vs 69 raw features)
+Virtual Lab (376 flows),xgboost_lab_adapted,0.064,143.27,0.0,0.0,96.0,100.0,50.0,2 groups (vs 69 raw features)
