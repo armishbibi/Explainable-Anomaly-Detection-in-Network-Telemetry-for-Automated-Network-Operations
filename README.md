@@ -1,10 +1,6 @@
 # Explainable Anomaly Detection in Network Telemetry for Automated Network Operations
 
-**A Protocol-Level Explanation Approach**
 
-EE-353 Computer Networks, semester project, NUST-SEECS
-
-**Team:** Armish Bibi (CMS 540664) and Zainab Kamal (CMS 542595)
 
 ## Objective
 
